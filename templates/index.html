@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DocuTalk AI - Intelligent PDF Assistant</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Separate Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <!-- Marked.js Markdown Parser CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  </head>
+  <body>
+    <!-- Ambient Blur Lighting Effects -->
+    <div class="glow-blob glow-1"></div>
+    <div class="glow-blob glow-2"></div>
+    <div class="glow-blob glow-3"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+          </svg>
+        </div>
+        <span class="brand-title">DocuTalk AI</span>
+        <span class="brand-tag">RAG v2.0</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>Gemini 3.5 Active</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Application Grid -->
+    <main class="app-layout">
+      <!-- Left Sidebar / PDF Management -->
+      <aside class="sidebar">
+        <div class="glass-card">
+          <div class="card-title">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <span>Document Source</span>
+          </div>
+
+          <!-- Drag and Drop Dropzone -->
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('pdf').click()">
+            <div class="dropzone-icon">
+              <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+            </div>
+            <div class="dropzone-text">Click to choose or drop PDF here</div>
+            <div class="dropzone-subtext">Supports PDF documents up to 50MB</div>
+            <input type="file" id="pdf" accept=".pdf" onchange="handleFileSelect(event)" />
+          </div>
+
+          <!-- Selected File Card -->
+          <div class="selected-file-info" id="fileInfo">
+            <svg class="file-icon" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+            </svg>
+            <div class="file-details">
+              <div class="file-name" id="fileName">No file selected</div>
+              <div class="file-size" id="fileSize">0 KB</div>
+            </div>
+          </div>
+
+          <!-- Upload Button -->
+          <button class="btn-primary" id="uploadBtn" onclick="uploadPDF()" disabled>
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <span>Ingest Document</span>
+          </button>
+
+          <div id="uploadStatus"></div>
+        </div>
+
+        <!-- Active Document Badge Card -->
+        <div class="glass-card active-doc-card">
+          <div class="doc-badge">
+            <div class="doc-badge-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div class="doc-badge-text">
+              <h4 id="activeDocName">No Document Ingested</h4>
+              <p id="activeDocStatus">Upload a PDF to ask questions</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel / Chat Interface -->
+      <section class="chat-section">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div class="chat-title-group">
+            <span class="chat-title">Interactive Assistant</span>
+          </div>
+          <button class="btn-ghost" onclick="clearChat()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Clear Stream
+          </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatBox">
+          <!-- Default Empty State -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+              </svg>
+            </div>
+            <div class="empty-title">Ask your document anything</div>
+            <div class="empty-desc">
+              Upload a PDF document on the left, then ask questions to get context-aware answers extracted straight from your content.
+            </div>
+            <div class="suggested-prompts">
+              <span class="prompt-chip" onclick="usePrompt('Summarize the main points of this document')">"Summarize main points"</span>
+              <span class="prompt-chip" onclick="usePrompt('What are the key conclusions?')">"What are key conclusions?"</span>
+              <span class="prompt-chip" onclick="usePrompt('Extract the most important facts')">"Extract key facts"</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="chat-input-container">
+          <div class="input-wrapper">
+            <textarea
+              id="question"
+              rows="1"
+              placeholder="Ask a question about your PDF..."
+              onkeydown="handleKeyDown(event)"
+            ></textarea>
+            <button class="btn-send" onclick="askQuestion()" title="Send Question">
+              <svg viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="input-hint">
+            <span>Press <b>Enter</b> to send, <b>Shift + Enter</b> for new line</span>
+            <span>Grounded in vector embeddings</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Separate External JavaScript File -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="/static/js/main.js"></script>
+  </body>
+</html>
