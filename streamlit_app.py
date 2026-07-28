@@ -5,7 +5,7 @@ from rag import chain
 
 # Page configuration
 st.set_page_config(
-    page_title="PDF RAG Assistant",
+    page_title="Doc-Toc",
     page_icon="📚",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -109,8 +109,8 @@ with st.sidebar:
         st.rerun()
 
 # Main Interface Header
-st.markdown('<div class="main-header">PDF Knowledge Assistant</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Ask questions about your uploaded documents using Gemini & LangChain RAG</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-header">Doc-Toc:PDF Knowledge Assistant</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-header">Ask questions about your uploaded documents.</div>', unsafe_allow_html=True)
 
 # Render Chat Messages
 for message in st.session_state.messages:
